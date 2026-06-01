@@ -1,0 +1,21 @@
+# Entornos virtuales de Python (recreables con requirements.txt / conda)
+.venv-phase0/
+.venv/
+venv/
+env/
+
+# Cache y bytecode de Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Logs de ejecucion de la demo PyBullet
+*.log
+
+# Artefactos de Docker / build
+*.egg-info/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
