@@ -17,6 +17,7 @@ laboratorios-y-talleres/
 ├── data-structures_etcompilers/      # Data structures & compiler design labs (MiniGUs)
 ├── computer-vision/                  # Computer vision notebooks (MRI tumor classification)
 ├── NLP/                              # Natural language processing (BERT, Orange)
+├── EngageAI/                         # Embodied AI workshop (PDDL planner web app + PyBullet demo)
 ├── sdd-for-claude-code/              # Software design documentation templates
 ├── Systems_architecture/             # Systems architecture (in progress)
 ├── LICENSE                           # CC BY 4.0 License
@@ -77,6 +78,12 @@ Jupyter notebook for brain tumor MRI classification using machine learning (CNN/
 
 ### Natural Language Processing (`NLP/`)
 NLP experiments including BERT model implementation and Orange Data Mining workflows.
+
+### Embodied AI Workshop (`EngageAI/`)
+**Event:** Recruitment workshop — AI Engineering program, Global University
+A 60-minute hands-on workshop that introduces prospective students to Embodied AI (intelligence that perceives and acts in the physical world). Includes two self-contained software components plus full documentation (SRS per component, architecture/contracts, QA report, exercise guide, and presentation plan):
+- **Component A (`app_pddl/`)** — Web app (FastAPI + vanilla JS/Canvas) to edit PDDL, solve it with the Fast Downward planner (`unified-planning` + `up-fast-downward`, no Java required) and animate the resulting plan on a 4×4 warehouse grid. Dockerized on port 8003 for classroom LAN access.
+- **Component B (`demo_gato/`)** — PyBullet physics simulation of two KUKA iiwa robotic arms playing tic-tac-toe via inverse kinematics, with pure-Python minimax game logic.
 
 ### Software Design Documentation (`sdd-for-claude-code/`)
 FDR (Functional Design Record) templates and examples for structured software design documentation, intended for use with AI-assisted development tools.
