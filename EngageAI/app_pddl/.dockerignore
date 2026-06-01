@@ -1,0 +1,7 @@
+**/__pycache__
+**/*.pyc
+**/*.pyo
+*.pyc
+test_backend.py
+README.md
+.dockerignore

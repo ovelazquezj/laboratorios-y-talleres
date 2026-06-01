@@ -1,0 +1,489 @@
+/*
+ * styles.css — Estilos de la aplicacion web PDDL Almacen.
+ * Responsive: escritorio y movil (Chrome/Safari).
+ * Sin frameworks CSS. Sin dependencias de CDN.
+ * Textos en espanol. Sin emojis.
+ */
+
+/* ============================================================
+   Variables y reset basico
+   ============================================================ */
+
+:root {
+    --color-primario:     #0d6efd;
+    --color-prim-hover:   #0b5ed7;
+    --color-secundario:   #6c757d;
+    --color-exito:        #198754;
+    --color-peligro:      #dc3545;
+    --color-advertencia:  #ffc107;
+    --color-info:         #0dcaf0;
+    --color-fondo:        #f0f2f5;
+    --color-superficie:   #ffffff;
+    --color-borde:        #dee2e6;
+    --color-texto:        #212529;
+    --color-texto-suave:  #6c757d;
+    --radio-borde:        6px;
+    --sombra:             0 2px 8px rgba(0,0,0,0.10);
+    --fuente-codigo:      'Courier New', Courier, monospace;
+    --fuente-ui:          system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --padding-panel:      1rem;
+    --gap-secciones:      1rem;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--fuente-ui);
+    background-color: var(--color-fondo);
+    color: var(--color-texto);
+    min-height: 100vh;
+    line-height: 1.5;
+}
+
+/* ============================================================
+   Cabecera
+   ============================================================ */
+
+.cabecera {
+    background-color: var(--color-primario);
+    color: #ffffff;
+    padding: 0.75rem var(--padding-panel);
+    box-shadow: var(--sombra);
+}
+
+.cabecera h1 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+
+.cabecera p.subtitulo {
+    font-size: 0.85rem;
+    opacity: 0.85;
+    margin-top: 0.2rem;
+}
+
+/* ============================================================
+   Layout principal
+   ============================================================ */
+
+.contenedor-principal {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--padding-panel);
+    display: grid;
+    gap: var(--gap-secciones);
+    /* Columna izquierda: editores + controles; columna derecha: canvas + plan */
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+        "editores  visualizacion"
+        "mensajes  mensajes";
+}
+
+@media (max-width: 768px) {
+    .contenedor-principal {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "editores"
+            "visualizacion"
+            "mensajes";
+    }
+}
+
+/* ============================================================
+   Panel de editores (columna izquierda)
+   ============================================================ */
+
+.seccion-editores {
+    grid-area: editores;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-secciones);
+}
+
+.panel {
+    background: var(--color-superficie);
+    border-radius: var(--radio-borde);
+    box-shadow: var(--sombra);
+    padding: var(--padding-panel);
+    border: 1px solid var(--color-borde);
+}
+
+.panel h2 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--color-secundario);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-borde);
+    padding-bottom: 0.4rem;
+}
+
+/* Selector de problema */
+.fila-selector {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.fila-selector label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--color-texto-suave);
+    white-space: nowrap;
+}
+
+.fila-selector select {
+    flex: 1;
+    min-width: 0;
+    padding: 0.3rem 0.5rem;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    font-size: 0.9rem;
+    background: var(--color-superficie);
+    color: var(--color-texto);
+    cursor: pointer;
+}
+
+.fila-selector select:focus {
+    outline: 2px solid var(--color-primario);
+    outline-offset: 1px;
+}
+
+/* Areas de texto (editores PDDL) */
+.editor-pddl {
+    width: 100%;
+    font-family: var(--fuente-codigo);
+    font-size: 0.78rem;
+    line-height: 1.45;
+    padding: 0.5rem;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    resize: vertical;
+    background: #f8f9fa;
+    color: var(--color-texto);
+    transition: border-color 0.15s;
+}
+
+.editor-pddl:focus {
+    outline: none;
+    border-color: var(--color-primario);
+    background: #fff;
+}
+
+#editor-dominio {
+    min-height: 220px;
+}
+
+#editor-problema {
+    min-height: 200px;
+}
+
+/* Botones de accion */
+.fila-botones-principales {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: 0.25rem;
+}
+
+/* ============================================================
+   Botones generales
+   ============================================================ */
+
+.btn {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border: none;
+    border-radius: var(--radio-borde);
+    cursor: pointer;
+    transition: background-color 0.15s, opacity 0.15s;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-primario {
+    background-color: var(--color-primario);
+    color: #fff;
+}
+.btn-primario:hover:not(:disabled) {
+    background-color: var(--color-prim-hover);
+}
+
+.btn-secundario {
+    background-color: #e9ecef;
+    color: var(--color-texto);
+    border: 1px solid var(--color-borde);
+}
+.btn-secundario:hover:not(:disabled) {
+    background-color: #d3d9e0;
+}
+
+.btn-exito {
+    background-color: var(--color-exito);
+    color: #fff;
+}
+.btn-exito:hover:not(:disabled) {
+    background-color: #157347;
+}
+
+.btn-advertencia {
+    background-color: var(--color-advertencia);
+    color: #212529;
+}
+.btn-advertencia:hover:not(:disabled) {
+    background-color: #ffca2c;
+}
+
+.btn-sm {
+    padding: 0.3rem 0.7rem;
+    font-size: 0.82rem;
+}
+
+/* ============================================================
+   Panel de visualizacion (columna derecha)
+   ============================================================ */
+
+.seccion-visualizacion {
+    grid-area: visualizacion;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-secciones);
+}
+
+/* Canvas de la rejilla */
+.panel-canvas {
+    padding: var(--padding-panel);
+}
+
+#contenedor-canvas {
+    width: 100%;
+    /* Mantener proporcion cuadrada con padding-bottom truco */
+    position: relative;
+}
+
+#canvas-rejilla {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+    border: 1px solid var(--color-borde);
+    background: #f8f9fa;
+}
+
+/* Controles de animacion */
+.controles-animacion {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    margin-top: 0.6rem;
+    justify-content: center;
+}
+
+/* ============================================================
+   Panel del plan
+   ============================================================ */
+
+.panel-plan {
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+#plan-vacio {
+    color: var(--color-texto-suave);
+    font-size: 0.88rem;
+    padding: 0.5rem 0;
+}
+
+#lista-plan {
+    list-style: decimal;
+    padding-left: 1.4rem;
+    margin: 0;
+}
+
+.accion-plan {
+    padding: 0.3rem 0.5rem;
+    border-radius: 4px;
+    font-family: var(--fuente-codigo);
+    font-size: 0.82rem;
+    color: var(--color-texto);
+    cursor: default;
+    transition: background-color 0.1s;
+    line-height: 1.6;
+}
+
+.accion-plan.paso-activo {
+    background-color: #fff3cd;
+    color: #7a5000;
+    font-weight: 700;
+    outline: 2px solid var(--color-advertencia);
+    outline-offset: -1px;
+}
+
+/* ============================================================
+   Seccion de mensajes (fila inferior)
+   ============================================================ */
+
+.seccion-mensajes {
+    grid-area: mensajes;
+}
+
+.mensaje-alerta {
+    padding: 0.65rem 1rem;
+    border-radius: var(--radio-borde);
+    font-size: 0.9rem;
+    border: 1px solid transparent;
+}
+
+.alerta-error {
+    background-color: #f8d7da;
+    color: #842029;
+    border-color: #f5c2c7;
+}
+
+.alerta-sin-plan {
+    background-color: #fff3cd;
+    color: #7a5000;
+    border-color: #ffe69c;
+}
+
+.alerta-info {
+    background-color: #cff4fc;
+    color: #0a4750;
+    border-color: #b6effb;
+}
+
+/* ============================================================
+   Indicador de carga
+   ============================================================ */
+
+#estado-cargando {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.88rem;
+    color: var(--color-texto-suave);
+    padding: 0.3rem 0;
+}
+
+.spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--color-borde);
+    border-top-color: var(--color-primario);
+    border-radius: 50%;
+    animation: girar 0.7s linear infinite;
+    flex-shrink: 0;
+}
+
+@keyframes girar {
+    to { transform: rotate(360deg); }
+}
+
+/* ============================================================
+   Leyenda de colores del canvas
+   ============================================================ */
+
+.leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1rem;
+    font-size: 0.78rem;
+    color: var(--color-texto-suave);
+    margin-top: 0.5rem;
+}
+
+.leyenda-item {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.leyenda-cuadro {
+    width: 14px;
+    height: 14px;
+    border-radius: 2px;
+    border: 1px solid rgba(0,0,0,0.15);
+    flex-shrink: 0;
+}
+
+/* ============================================================
+   Utilidades
+   ============================================================ */
+
+.oculto {
+    display: none !important;
+}
+
+.texto-suave {
+    color: var(--color-texto-suave);
+    font-size: 0.85rem;
+}
+
+/* Separador de seccion */
+.etiqueta-seccion {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-texto-suave);
+    margin-bottom: 0.4rem;
+}
+
+/* ============================================================
+   Ajustes movil adicionales
+   ============================================================ */
+
+@media (max-width: 480px) {
+    .cabecera h1 {
+        font-size: 1rem;
+    }
+
+    .btn {
+        font-size: 0.82rem;
+        padding: 0.45rem 0.8rem;
+    }
+
+    .controles-animacion {
+        justify-content: flex-start;
+    }
+
+    #editor-dominio {
+        min-height: 160px;
+    }
+
+    #editor-problema {
+        min-height: 150px;
+    }
+}
+
+/* Scrollbar suave en paneles con overflow */
+.panel-plan::-webkit-scrollbar {
+    width: 5px;
+}
+.panel-plan::-webkit-scrollbar-track {
+    background: var(--color-fondo);
+}
+.panel-plan::-webkit-scrollbar-thumb {
+    background-color: var(--color-borde);
+    border-radius: 3px;
+}

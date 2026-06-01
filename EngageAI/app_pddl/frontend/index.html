@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Editor y planificador PDDL para un almacen 4x4. Taller de IA, Global University.">
+    <title>Planificador PDDL - Almacen</title>
+    <link rel="stylesheet" href="/css/styles.css?v=2">
+</head>
+<body>
+
+<!-- ============================================================
+     CABECERA
+     ============================================================ -->
+<header class="cabecera" role="banner">
+    <h1>Planificador de Almacen PDDL</h1>
+    <p class="subtitulo">Taller de Inteligencia Artificial &mdash; Global University</p>
+</header>
+
+<!-- ============================================================
+     CONTENEDOR PRINCIPAL
+     ============================================================ -->
+<main class="contenedor-principal" role="main">
+
+    <!-- ----------------------------------------------------------
+         COLUMNA IZQUIERDA: Editores PDDL y controles
+         ---------------------------------------------------------- -->
+    <section class="seccion-editores" aria-label="Editores PDDL">
+
+        <!-- Editor de Dominio -->
+        <div class="panel" aria-labelledby="titulo-dominio">
+            <h2 id="titulo-dominio">Dominio PDDL</h2>
+            <p class="texto-suave" style="margin-bottom:0.4rem;">
+                Define las reglas del robot: tipos, predicados y acciones.
+                Ya viene cargado; no necesitas modificarlo para los ejercicios.
+            </p>
+            <textarea
+                id="editor-dominio"
+                class="editor-pddl"
+                spellcheck="false"
+                autocorrect="off"
+                autocapitalize="off"
+                aria-label="Editor de dominio PDDL"
+                placeholder="Cargando dominio..."
+            ></textarea>
+        </div>
+
+        <!-- Editor de Problema -->
+        <div class="panel" aria-labelledby="titulo-problema">
+            <h2 id="titulo-problema">Problema PDDL</h2>
+
+            <!-- Selector de problema -->
+            <div class="fila-selector">
+                <label for="selector-problema">Cargar ejemplo:</label>
+                <select id="selector-problema" aria-label="Seleccionar problema de ejemplo">
+                    <!-- Se llena dinamicamente via JS -->
+                    <option value="0">Problema 1 - una caja</option>
+                    <option value="1">Problema 2 - dos cajas</option>
+                    <option value="2">Problema 3 - tres cajas</option>
+                </select>
+            </div>
+
+            <p class="texto-suave" style="margin-bottom:0.4rem;">
+                Define el estado inicial y la meta. Puedes pegar o editar libremente.
+            </p>
+            <textarea
+                id="editor-problema"
+                class="editor-pddl"
+                spellcheck="false"
+                autocorrect="off"
+                autocapitalize="off"
+                aria-label="Editor de problema PDDL"
+                placeholder="Cargando problema..."
+            ></textarea>
+        </div>
+
+        <!-- Botones principales -->
+        <div class="panel">
+            <div class="fila-botones-principales">
+                <button id="btn-planificar" class="btn btn-primario" type="button">
+                    Planificar
+                </button>
+                <button id="btn-restablecer" class="btn btn-secundario" type="button">
+                    Restablecer ejemplo
+                </button>
+            </div>
+
+            <!-- Indicador de carga -->
+            <div id="estado-cargando" style="display:none;" role="status" aria-live="polite">
+                <div class="spinner" aria-hidden="true"></div>
+                <span>Planificando, espera un momento...</span>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ----------------------------------------------------------
+         COLUMNA DERECHA: Rejilla animada y panel del plan
+         ---------------------------------------------------------- -->
+    <section class="seccion-visualizacion" aria-label="Visualizacion del plan">
+
+        <!-- Canvas de la rejilla 4x4 -->
+        <div class="panel panel-canvas" aria-labelledby="titulo-rejilla">
+            <h2 id="titulo-rejilla">Rejilla del almacen (4x4)</h2>
+
+            <div id="contenedor-canvas">
+                <canvas
+                    id="canvas-rejilla"
+                    width="400"
+                    height="400"
+                    role="img"
+                    aria-label="Animacion de la rejilla 4x4 del almacen"
+                ></canvas>
+            </div>
+
+            <!-- Leyenda -->
+            <div class="leyenda" aria-label="Leyenda de colores">
+                <div class="leyenda-item">
+                    <div class="leyenda-cuadro" style="background:#fff3cd;"></div>
+                    <span>Estacion de carga (c_4_4)</span>
+                </div>
+                <div class="leyenda-item">
+                    <div class="leyenda-cuadro" style="background:#d1e7dd;"></div>
+                    <span>Zona de entrega</span>
+                </div>
+                <div class="leyenda-item">
+                    <div class="leyenda-cuadro" style="background:#0d6efd; border-radius:50%;"></div>
+                    <span>Robot (R)</span>
+                </div>
+                <div class="leyenda-item">
+                    <div class="leyenda-cuadro" style="background:#fd7e14;"></div>
+                    <span>caja1</span>
+                </div>
+                <div class="leyenda-item">
+                    <div class="leyenda-cuadro" style="background:#6f42c1;"></div>
+                    <span>caja2</span>
+                </div>
+                <div class="leyenda-item">
+                    <div class="leyenda-cuadro" style="background:#d63384;"></div>
+                    <span>caja3</span>
+                </div>
+            </div>
+
+            <!-- Controles de animacion -->
+            <div class="controles-animacion" role="group" aria-label="Controles de animacion">
+                <button id="btn-reproducir"    class="btn btn-exito btn-sm"       type="button" disabled>Reproducir</button>
+                <button id="btn-pausar"         class="btn btn-advertencia btn-sm" type="button" disabled>Pausar</button>
+                <button id="btn-reiniciar-anim" class="btn btn-secundario btn-sm"  type="button" disabled>Reiniciar</button>
+                <button id="btn-paso"           class="btn btn-secundario btn-sm"  type="button" disabled>Paso a paso</button>
+            </div>
+
+            <!-- Aviso de degradacion elegante -->
+            <div
+                id="aviso-animacion"
+                class="mensaje-alerta alerta-info"
+                style="display:none; margin-top:0.6rem;"
+                role="note"
+                aria-live="polite"
+            ></div>
+        </div>
+
+        <!-- Panel del plan -->
+        <div class="panel panel-plan" id="panel-plan" style="display:none;" aria-labelledby="titulo-plan">
+            <h2 id="titulo-plan">Plan encontrado</h2>
+            <p id="plan-vacio" class="texto-suave">No hay acciones que mostrar.</p>
+            <ol id="lista-plan" aria-label="Lista de acciones del plan"></ol>
+        </div>
+
+    </section>
+
+    <!-- ----------------------------------------------------------
+         FILA INFERIOR: Mensajes de error / sin plan
+         ---------------------------------------------------------- -->
+    <div class="seccion-mensajes">
+        <div
+            id="mensaje-error"
+            class="mensaje-alerta alerta-error"
+            style="display:none;"
+            role="alert"
+            aria-live="assertive"
+        ></div>
+        <div
+            id="mensaje-sin-plan"
+            class="mensaje-alerta alerta-sin-plan"
+            style="display:none;"
+            role="status"
+            aria-live="polite"
+        ></div>
+    </div>
+
+</main>
+
+<!-- ============================================================
+     SCRIPTS (en orden: animation.js primero, app.js despues)
+     ============================================================ -->
+<script src="/js/animation.js?v=2"></script>
+<script src="/js/app.js?v=2"></script>
+
+</body>
+</html>
