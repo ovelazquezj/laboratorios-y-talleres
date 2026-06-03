@@ -81,7 +81,7 @@ NLP experiments including BERT model implementation and Orange Data Mining workf
 
 ### Embodied AI Workshop (`EngageAI/`)
 **Event:** Recruitment workshop — AI Engineering program, Global University
-A 60-minute hands-on workshop that introduces prospective students to Embodied AI (intelligence that perceives and acts in the physical world). Includes two self-contained software components plus full documentation (SRS per component, architecture/contracts, QA report, exercise guide, and presentation plan):
+A 60-minute hands-on workshop that introduces prospective students to Embodied AI (intelligence that perceives and acts in the physical world). Includes two self-contained software components plus full documentation (SRS per component, architecture/contracts, QA report, exercise guide, presentation plan, and a student-facing briefing on how close simulation is to reality):
 - **Component A (`app_pddl/`)** — Web app (FastAPI + vanilla JS/Canvas) to edit PDDL, solve it with the Fast Downward planner (`unified-planning` + `up-fast-downward`, no Java required) and animate the resulting plan on a 4×4 warehouse grid. Dockerized on port 8003 for classroom LAN access.
 - **Component B (`demo_gato/`)** — PyBullet physics simulation of two KUKA iiwa robotic arms playing tic-tac-toe via inverse kinematics, with pure-Python minimax game logic.
 
