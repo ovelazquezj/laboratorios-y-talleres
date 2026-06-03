@@ -6,7 +6,7 @@ Rutas:
   GET  /css/*       -> estaticos CSS
   GET  /js/*        -> estaticos JS
   GET  /vendor/*    -> librerias locales del frontend
-  GET  /api/examples -> dominio + 3 problemas leidos de examples/
+  GET  /api/examples -> dominio + 4 problemas leidos de examples/
   POST /api/plan     -> parsear PDDL, resolver con Fast Downward, devolver plan
 
 Concurrencia (RNF-02, 20-40 clientes) - DECISION VERIFICADA EN INTEGRACION:
@@ -122,7 +122,7 @@ async def raiz():
 @app.get("/api/examples", response_model=RespuestaExamples)
 async def obtener_ejemplos():
     """
-    Devuelve el dominio y los 3 problemas leidos de examples/.
+    Devuelve el dominio y los 4 problemas leidos de examples/.
     Los archivos son la fuente unica de verdad; no hay PDDL incrustado en codigo.
     """
     dominio_texto = (EXAMPLES_DIR / "dominio.pddl").read_text(encoding="utf-8")
@@ -141,6 +141,11 @@ async def obtener_ejemplos():
             id="p3",
             nombre="Problema 3 - tres cajas",
             problema=(EXAMPLES_DIR / "problema3.pddl").read_text(encoding="utf-8"),
+        ),
+        ProblemaEjemplo(
+            id="p4",
+            nombre="Problema 4 - cuatro cajas",
+            problema=(EXAMPLES_DIR / "problema4.pddl").read_text(encoding="utf-8"),
         ),
     ]
     return RespuestaExamples(dominio=dominio_texto, problemas=problemas)
