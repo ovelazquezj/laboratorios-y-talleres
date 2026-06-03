@@ -18,6 +18,9 @@ Controles de teclado (solo en modo GUI):
   + / -       -> mas lento / mas rapido
   q / ESC     -> salir
 
+  Nota: en la ventana grafica tambien hay BOTONES clicables en el panel derecho,
+  utiles cuando las teclas no responden porque la ventana no tiene el foco.
+
 Sin emojis. Toda salida de texto en espanol.
 """
 
@@ -110,6 +113,10 @@ from tictactoe import (
 
 JUGADORES = ("X", "O")
 NOMBRE_BRAZO = {"X": "Brazo 1 (X, rojo)", "O": "Brazo 2 (O, azul)"}
+
+# Modelo de los brazos simulados (URDF kuka_iiwa/model.urdf de pybullet_data).
+# Se muestra en pantalla para que el publico sepa que robot real se esta simulando.
+MODELO_BRAZO = "KUKA LBR iiwa (7 GDL)"
 
 # Pose neutra de reposo (angulos articulares en radianes).
 POSE_NEUTRA = [0.0, -0.3, 0.0, -1.0, 0.0, 0.7, 0.0]
@@ -336,6 +343,11 @@ class DemoGato:
         self.brazo1_id = None    # X
         self.brazo2_id = None    # O
 
+        # Botones de control en pantalla (panel de parametros de la ventana GUI).
+        # Quedan vacios en headless; _leer_comandos los ignora si no hay ninguno.
+        self.botones = {}          # clave de comando -> id de parametro
+        self.botones_estado = {}   # clave de comando -> ultimo valor leido
+
 
     # ------------------------------------------------------------------
     # Inicializacion de la escena
@@ -356,7 +368,7 @@ class DemoGato:
         self.brazo1_id = cargar_brazo(self.p, BASE_BRAZO1, yaw=0.0)
         self.brazo2_id = cargar_brazo(self.p, BASE_BRAZO2, yaw=math.pi)
 
-        # Configurar camara (solo en GUI)
+        # Configurar camara y controles en pantalla (solo en GUI)
         if not self.headless:
             self.p.resetDebugVisualizerCamera(
                 cameraDistance=CAM_DISTANCIA,
@@ -364,6 +376,9 @@ class DemoGato:
                 cameraPitch=CAM_PITCH,
                 cameraTargetPosition=CAM_TARGET,
             )
+            # Etiquetas (modelo de los brazos + identidad) y botones de control con raton.
+            self._crear_hud()
+            self._crear_botones()
 
         # Llevar ambos brazos a pose neutra
         mover_a_pose(self.p, self.brazo1_id, POSE_NEUTRA, 200)
@@ -373,6 +388,69 @@ class DemoGato:
         print("  Brazo 1 (X, rojo) en Y=+{:.2f}".format(BASE_BRAZO1[1]))
         print("  Brazo 2 (O, azul) en Y={:.2f}".format(BASE_BRAZO2[1]))
         print("  Tablero: centro {}, lado {:.2f} m".format(CENTRO_TABLERO, LADO_TABLERO))
+
+    # ------------------------------------------------------------------
+    # HUD y botones de control en pantalla (solo GUI)
+    # ------------------------------------------------------------------
+
+    def _crear_hud(self):
+        """
+        Dibuja el HUD en la escena 3D: un unico encabezado con el modelo de los brazos
+        y el nombre de cada robot flotando sobre su brazo (sin repetir el modelo). Son
+        permanentes (lifeTime=0), se crean una sola vez y sobreviven a reiniciar la
+        partida. El texto siempre mira a la camara (billboard), legible al girar la vista.
+        """
+        rojo = [0.80, 0.10, 0.10]
+        azul = [0.10, 0.25, 0.85]
+        gris = [0.15, 0.15, 0.15]
+
+        # Encabezado: el modelo de los brazos, una sola vez, centrado y arriba.
+        self.p.addUserDebugText(
+            MODELO_BRAZO,
+            [0.0, 0.0, 0.85],
+            textColorRGB=gris, textSize=1.5)
+
+        # Nombre de cada robot, flotando sobre su brazo (sin repetir modelo ni GDL).
+        self.p.addUserDebugText(
+            NOMBRE_BRAZO["X"],
+            [BASE_BRAZO1[0], BASE_BRAZO1[1], 0.50],
+            textColorRGB=rojo, textSize=1.2)
+        self.p.addUserDebugText(
+            NOMBRE_BRAZO["O"],
+            [BASE_BRAZO2[0], BASE_BRAZO2[1], 0.50],
+            textColorRGB=azul, textSize=1.2)
+
+    def _crear_botones(self):
+        """
+        Crea botones clicables en el panel de parametros de la ventana de PyBullet.
+        Resuelven el problema de que las teclas no respondan cuando la ventana no
+        tiene el foco: con estos botones se controla todo con el raton. Cada boton
+        se mapea a la MISMA clave de comando que su tecla equivalente, de modo que
+        el resto del bucle no distingue entre raton y teclado.
+        """
+        # Garantizar que el panel lateral (donde aparecen los botones) este visible.
+        self.p.configureDebugVisualizer(self.p.COV_ENABLE_GUI, 1)
+
+        definiciones = [
+            ("Pausar / Continuar", "pausa"),
+            ("Siguiente jugada (n)", "siguiente"),
+            ("Retroceder (b)", "atras"),
+            ("Reiniciar partida (r)", "reiniciar"),
+            ("Mas lento (+)", "mas_lento"),
+            ("Mas rapido (-)", "mas_rapido"),
+            ("Salir (q)", "salir"),
+        ]
+        # rangeMin > rangeMax convierte el parametro en un BOTON; readUserDebugParameter
+        # devuelve un contador que arranca en el startValue (1) y sube en cada clic.
+        for etiqueta, clave in definiciones:
+            pid = self.p.addUserDebugParameter(etiqueta, 1, 0, 1)
+            self.botones[clave] = pid
+            # Guardar la linea base. En GUI lee el valor real; si por algun motivo no se
+            # puede leer (p.ej. modo DIRECT en pruebas), cae al startValue conocido (1.0).
+            try:
+                self.botones_estado[clave] = self.p.readUserDebugParameter(pid)
+            except Exception:
+                self.botones_estado[clave] = 1.0
 
     # ------------------------------------------------------------------
     # Movimiento de un brazo para colocar una marca
@@ -453,12 +531,16 @@ class DemoGato:
             self.turno_actual = _oponente(jugador)
 
     def _leer_comandos(self):
-        """Lee el teclado y devuelve los comandos disparados en este instante."""
+        """
+        Lee el teclado Y los botones del panel, y devuelve los comandos disparados en
+        este instante. Un clic de boton dispara la misma clave que su tecla equivalente,
+        asi que el resto del bucle no necesita distinguir entre raton y teclado.
+        """
         ev = self.p.getKeyboardEvents()
         T = self.p.KEY_WAS_TRIGGERED
         def trig(k):
             return (k in ev) and bool(ev[k] & T)
-        return {
+        cmd = {
             "salir":      trig(ord('q')) or trig(27),
             "reiniciar":  trig(ord('r')),
             "siguiente":  trig(ord('n')),
@@ -467,6 +549,13 @@ class DemoGato:
             "mas_lento":  trig(ord('+')) or trig(ord('=')),
             "mas_rapido": trig(ord('-')),
         }
+        # Fundir los clics de boton: si el contador de un boton cambio, fue pulsado.
+        for clave, pid in self.botones.items():
+            val = self.p.readUserDebugParameter(pid)
+            if val != self.botones_estado[clave]:
+                self.botones_estado[clave] = val
+                cmd[clave] = True
+        return cmd
 
     def _idle_un_paso(self):
         """Avanza la simulacion un paso en estado de espera (sin saturar la CPU)."""
@@ -571,6 +660,7 @@ class DemoGato:
         print("  r           : reiniciar la partida")
         print("  + / -       : mas lento / mas rapido")
         print("  q / ESC     : salir")
+        print("  (En la ventana grafica tambien hay BOTONES clicables en el panel derecho.)")
         print("Estrategia Brazo 1 (X): {}".format(ESTRATEGIA_BRAZO1))
         print("Estrategia Brazo 2 (O): {}".format(ESTRATEGIA_BRAZO2))
         if self.pausado:

@@ -9,8 +9,9 @@ __pycache__/
 *.py[cod]
 *$py.class
 
-# Logs de ejecucion de la demo PyBullet
+# Logs y artefactos de ejecucion de la demo PyBullet
 *.log
+*.pid
 
 # Artefactos de Docker / build
 *.egg-info/
