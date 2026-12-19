@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "Labs & Workshops — University Course Materials"
+abstract: >-
+  Laboratory and workshop materials (in Spanish) for university courses: embedded systems, IoT communications, event-driven programming, data structures and compilers, computer vision and NLP.
+authors:
+  - family-names: "Velazquez Juarez"
+    given-names: "Omar Francisco"
+    orcid: "https://orcid.org/0009-0000-0741-7237"
+repository-code: "https://github.com/ovelazquezj/laboratorios-y-talleres"
+version: "1.0.0"
+license: CC-BY-4.0
+keywords:
+  - "education"
+  - "laboratory guides"
+  - "IoT"
+  - "LoRaWAN"
+  - "embedded systems"
+  - "workshops"
