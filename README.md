@@ -1,5 +1,7 @@
 # Labs & Workshops — University Course Materials
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25427998.svg)](https://doi.org/10.5281/zenodo.25427998)
+
 > **Note:** All course materials, lab guides, and workshop documents in this repository are written in **Spanish**, as they are designed for Spanish-speaking university students.
 
 This repository contains laboratory and workshop materials for university courses taught by Omar Francisco Velazquez Juarez. The content covers engineering topics including embedded systems, IoT communications, event-driven programming, data structures, compiler design, computer vision, and natural language processing.
