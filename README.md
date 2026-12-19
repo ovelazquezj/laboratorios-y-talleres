@@ -47,6 +47,8 @@ Labs covering digital/analog signals, modulation, wireless protocols, and LoRaWA
 - Week 8 — Ultrasonic sensor + LoRaWAN IoT system
 - LoRaWAN Practice Weeks — ChirpStack API REST, codec decoders, Node-RED integration, webhooks
 
+LoRaWAN credentials in the sketches and guides (DevEUI, JoinEUI/AppEUI, AppKey) are placeholders (`0x00…` / `XXXX…`): replace them with the ones of your own device registered in your network server.
+
 ### Event-Driven Programming (`POE/`)
 **Course:** Programación II — Ingeniería en TICs
 Full-stack application development with UI event handling. Two supported routes:
